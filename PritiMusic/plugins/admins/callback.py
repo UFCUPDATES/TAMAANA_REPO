@@ -77,12 +77,12 @@ async def clone_page_cb(client, CallbackQuery, _):
     )
     await CallbackQuery.edit_message_media(
         media=InputMediaVideo(
-            media="https://graph.org/file/f4914bfa1f677abeb3a56-4ee01ef7255b23b574.mp4",
+            media="https://anya-file-host.vercel.app/9mgl9swwsn",
             caption=clone_text
         ),
         reply_markup=InlineKeyboardMarkup(
             [
-                [InlineKeyboardButton(text="🎁 ᴅᴏɴᴀᴛᴇ (₹𝟷𝟶)", callback_data="donate_lucky")],
+                [InlineKeyboardButton(text="🎁 ᴅᴏɴᴀᴛᴇ (₹𝟷𝟶0)", callback_data="donate_lucky")],
                 [InlineKeyboardButton(text="⌯ ʙᴀᴄᴋ ⌯", callback_data="settingsback_helper")]
             ]
         )
@@ -97,11 +97,11 @@ async def gib_source_cb(client, CallbackQuery, _):
         "**📂 ʙᴏᴛ sᴏᴜʀᴄᴇ ᴄᴏᴅᴇ :**\n\n"
         "<b>ʜᴇʀᴇ ɪs ᴛʜᴇ ᴏғғɪᴄɪᴀʟ sᴏᴜʀᴄᴇ ᴄᴏᴅᴇ ᴏғ ᴛʜɪs ʙᴏᴛ.</b>\n"
         "<b>ʏᴏᴜ ᴄᴀɴ ғᴏʀᴋ ᴛʜɪs ʀᴇᴘᴏ ᴀɴᴅ ᴍᴀᴋᴇ ʏᴏᴜʀ ᴏᴡɴ ʙᴏᴛ.</b>\n\n"
-        "🔗 **ɢɪᴛʜᴜʙ:** [Click Here](https://t.me/MusicXUpdate)"
+        "🔗 **ɢɪᴛʜᴜʙ:** [Click Here](https://t.me/TamannaChatRobot?start=_tgr_F7smQzAwYmZl)"
     )
     await CallbackQuery.edit_message_media(
         media=InputMediaVideo(
-            media="https://graph.org/file/b0c653f31190c72a55060-854eb9a703f571d442.mp4",
+            media="https://anya-file-host.vercel.app/9mgl9swwsn",
             caption=source_text
         ),
         reply_markup=InlineKeyboardMarkup(
@@ -130,7 +130,7 @@ async def donate_callback(client, CallbackQuery, _):
 """
     await CallbackQuery.edit_message_media(
         media=InputMediaPhoto(
-            media="https://graph.org/file/916265e6c56c71fbf20ae-ac1617a3505290a2a1.jpg",
+            media="https://anya-file-host.vercel.app/ez4jx2qb48",
             caption=donate_text
         ),
         reply_markup=InlineKeyboardMarkup(
