@@ -28,7 +28,7 @@ STRING3 = getenv("STRING_SESSION3", None)
 STRING4 = getenv("STRING_SESSION4", None)
 STRING5 = getenv("STRING_SESSION5", None)
 
-FORCE_JOIN_LINKS = getenv("FORCE_JOIN_LINKS", "https://t.me/The_buddies_Gcc https://t.me/Gupta_jiop https://t.me/MusicXUpdate").split()
+FORCE_JOIN_LINKS = getenv("FORCE_JOIN_LINKS", "https://t.me/TamannaUpdate https://t.me/UFC_UPDATES https://t.me/+nd4S8ST61xcwOTE1").split()
 
 SUPPORT_CHANNEL = getenv("SUPPORT_CHANNEL", "https://t.me/Musicxupdate")
 SUPPORT_CHAT = getenv("SUPPORT_CHAT", "https://t.me/GUPTA_JI_OP")
@@ -58,7 +58,7 @@ AUTO_LEAVE_ASSISTANT_TIME = int(getenv("ASSISTANT_LEAVE_TIME") or "9000")
 
  # Vars For API End Pont.
 YTPROXY_URL = getenv("YTPROXY_URL", 'https://api.shrutibots.site') ## xBit Music Endpoint.
-YT_API_KEY = getenv("YT_API_KEY" , 'ShrutiBotst65UsXzF4f1IGXl7NY50' ) ## Your API key like: xbit_10000000xx0233 Get from  https://t.me/tgmusic_apibot
+YT_API_KEY = getenv("YT_API_KEY" , 'ShrutiBotsI6gwtUrYgniBWCCo1CH0' ) ## Your API key like: xbit_10000000xx0233 Get from  https://t.me/tgmusic_apibot
 YOUTUBE_DATA_API_KEY = getenv("YOUTUBE_DATA_API_KEY", "INFLEX90156228D")  ## Google YouTube Data API v3 key
 
 # NexGen API (Fallback after Shruti) — https://console.nexgenbots.xyz
