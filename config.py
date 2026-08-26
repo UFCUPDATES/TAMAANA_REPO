@@ -30,9 +30,9 @@ STRING5 = getenv("STRING_SESSION5", None)
 
 FORCE_JOIN_LINKS = getenv("FORCE_JOIN_LINKS", "https://t.me/TamannaUpdate https://t.me/UFC_UPDATES https://t.me/+nd4S8ST61xcwOTE1").split()
 
-SUPPORT_CHANNEL = getenv("SUPPORT_CHANNEL", "https://t.me/Musicxupdate")
-SUPPORT_CHAT = getenv("SUPPORT_CHAT", "https://t.me/GUPTA_JI_OP")
-GITHUB = getenv("GITHUB", "https://t.me/MusicXUpdate")
+SUPPORT_CHANNEL = getenv("SUPPORT_CHANNEL", "https://t.me/TamannaUpdate")
+SUPPORT_CHAT = getenv("SUPPORT_CHAT", "https://t.me/+nd4S8ST61xcwOTE1")
+GITHUB = getenv("GITHUB", "https://t.me/AccessStores")
 
 DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT") or "17000")
 SONG_DOWNLOAD_DURATION = int(getenv("SONG_DOWNLOAD_DURATION") or "9999999")
@@ -71,13 +71,13 @@ INFLIX_API_KEY = getenv("INFLIX_API_KEY", "INFLEX65558528D")
 HEROKU_APP_NAME = getenv("HEROKU_APP_NAME")
 HEROKU_API_KEY = getenv("HEROKU_API_KEY")
 
-UPSTREAM_REPO = getenv("UPSTREAM_REPO", "https://github.com/Ronakgupta322/ClonyMusicBot")
+UPSTREAM_REPO = getenv("UPSTREAM_REPO", "https://github.com/UFCUPDATES/TAMAANA_REPO")
 UPSTREAM_BRANCH = getenv("UPSTREAM_BRANCH", "main")
 GIT_TOKEN = getenv("GIT_TOKEN", None)
-START_IMG_URL = getenv("START_IMG_URL", """https://graph.org/file/d99280c14d0e2dd719a56-03933eeae68988a854.jpg 
-https://graph.org/file/a47a0cc6c5023dceacbd5-c0157bb8fdef9b14b5.jpg""").split()
-HELP_IMG_URL = getenv("HELP_IMG_URL", "https://i.ibb.co/xPjc7tv/help-menu.jpg").split()
-PING_IMG_URL = getenv("PING_IMG_URL", "https://files.catbox.moe/37vii3.jpg").split()
+START_IMG_URL = getenv("START_IMG_URL", """https://anya-file-host.vercel.app/ez4jx2qb48 
+https://anya-file-host.vercel.app/bck1cdewhd""").split()
+HELP_IMG_URL = getenv("HELP_IMG_URL", "https://anya-file-host.vercel.app/bck1cdewhd").split()
+PING_IMG_URL = getenv("PING_IMG_URL", "https://anya-file-host.vercel.app/bck1cdewhd").split()
 PLAYLIST_IMG_URL = getenv("PLAYLIST_IMG_URL", "https://i.ibb.co/gL3ykkyh/play-music.jpg").split()
 STATS_IMG_URL = getenv("STATS_IMG_URL", "https://i.ibb.co/pBqPtFYn/statistics.jpg").split()
 TELEGRAM_AUDIO_URL = getenv("TELEGRAM_AUDIO_URL", "https://i.ibb.co/gL3ykkyh/play-music.jpg").split()
