@@ -13,26 +13,26 @@ BOT_NAME = getenv("BOT_NAME", "")
 BOT_USERNAME = getenv("BOT_USERNAME", "")
 BOT_ID = getenv("BOT_ID")
 
-BOT_LINK = getenv("BOT_LINK", "https://t.me/TamannaCloneBot")
+BOT_LINK = getenv("BOT_LINK", "https://t.me/Cloone_music_bot")
 
 OWNER_ID = int(getenv("OWNER_ID") or "0")
-OWNER_USERNAME = getenv("OWNER_USERNAME", "l_HEART_BEAT_l")
+OWNER_USERNAME = getenv("OWNER_USERNAME", "ronakgupt321")
 
 LOGGER_ID = int(getenv("LOGGER_ID") or "0")
 CLONE_LOGGER = int(getenv("CLONE_LOGGER") or str(LOGGER_ID))
 
 MONGO_DB_URI = getenv("MONGO_DB_URI")
 STRING1 = getenv("STRING_SESSION", "")
-STRING2 = getenv("STRING_SESSION2","")
+STRING2 = getenv("STRING_SESSION2", "BQH0yhIARtvHsvuiXvlAY26uFgHn0WcbBtMNXgi5DIrrIhFEZ1R_hGUdyAF-2XNXLjlsRPArQTVUtDIlpohGIk9ptVHcKTRq3QtpOxw9x-XkY334YtpOiV7EFEOIgyagiaS2XGTzVuiVyu78V20V4ZNHff9Nd5J4mUUIl8CnzyU716A6fyQCRo-o3RcBiexPnqKn-0fq6aEJMnS5M5RsP7NYh7oli_yCoAaVT925JxmW8EG4yEuyVgw41P2iVezIdwErdBN62HH6PVpKFD2pQq4aih-Sx7k52pzL9JK4gNowL-wvsG7Mt4jTPbBOYNiz915Srw1bMGm9q5jDuA6NPwg7BJqhNgAAAAGvVtWcAA")
 STRING3 = getenv("STRING_SESSION3", None)
 STRING4 = getenv("STRING_SESSION4", None)
 STRING5 = getenv("STRING_SESSION5", None)
 
-FORCE_JOIN_LINKS = getenv("FORCE_JOIN_LINKS", "https://t.me/TamannaUpdate https://t.me/UFC_UPDATES https://t.me/+nd4S8ST61xcwOTE1").split()
+FORCE_JOIN_LINKS = getenv("FORCE_JOIN_LINKS", "https://t.me/The_buddies_Gcc https://t.me/Gupta_jiop https://t.me/MusicXUpdate").split()
 
-SUPPORT_CHANNEL = getenv("SUPPORT_CHANNEL", "https://t.me/TamannaUpdate")
-SUPPORT_CHAT = getenv("SUPPORT_CHAT", "https://t.me/+nd4S8ST61xcwOTE1")
-GITHUB = getenv("GITHUB", "https://t.me/AccessStores")
+SUPPORT_CHANNEL = getenv("SUPPORT_CHANNEL", "https://t.me/Musicxupdate")
+SUPPORT_CHAT = getenv("SUPPORT_CHAT", "https://t.me/GUPTA_JI_OP")
+GITHUB = getenv("GITHUB", "https://t.me/MusicXUpdate")
 
 DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT") or "17000")
 SONG_DOWNLOAD_DURATION = int(getenv("SONG_DOWNLOAD_DURATION") or "9999999")
@@ -58,7 +58,7 @@ AUTO_LEAVE_ASSISTANT_TIME = int(getenv("ASSISTANT_LEAVE_TIME") or "9000")
 
  # Vars For API End Pont.
 YTPROXY_URL = getenv("YTPROXY_URL", 'https://api.shrutibots.site') ## xBit Music Endpoint.
-YT_API_KEY = getenv("YT_API_KEY" , 'ShrutiBotsI6gwtUrYgniBWCCo1CH0' ) ## Your API key like: xbit_10000000xx0233 Get from  https://t.me/tgmusic_apibot
+YT_API_KEY = getenv("YT_API_KEY" , 'ShrutiBotst65UsXzF4f1IGXl7NY50' ) ## Your API key like: xbit_10000000xx0233 Get from  https://t.me/tgmusic_apibot
 YOUTUBE_DATA_API_KEY = getenv("YOUTUBE_DATA_API_KEY", "INFLEX90156228D")  ## Google YouTube Data API v3 key
 
 # NexGen API (Fallback after Shruti) — https://console.nexgenbots.xyz
@@ -71,13 +71,13 @@ INFLIX_API_KEY = getenv("INFLIX_API_KEY", "INFLEX65558528D")
 HEROKU_APP_NAME = getenv("HEROKU_APP_NAME")
 HEROKU_API_KEY = getenv("HEROKU_API_KEY")
 
-UPSTREAM_REPO = getenv("UPSTREAM_REPO", "https://github.com/UFCUPDATES/TAMAANA_REPO")
+UPSTREAM_REPO = getenv("UPSTREAM_REPO", "https://github.com/Ronakgupta322/ClonyMusicBot")
 UPSTREAM_BRANCH = getenv("UPSTREAM_BRANCH", "main")
 GIT_TOKEN = getenv("GIT_TOKEN", None)
-START_IMG_URL = getenv("START_IMG_URL", """https://anya-file-host.vercel.app/ez4jx2qb48 
-https://anya-file-host.vercel.app/bck1cdewhd""").split()
-HELP_IMG_URL = getenv("HELP_IMG_URL", "https://anya-file-host.vercel.app/bck1cdewhd").split()
-PING_IMG_URL = getenv("PING_IMG_URL", "https://anya-file-host.vercel.app/bck1cdewhd").split()
+START_IMG_URL = getenv("START_IMG_URL", """https://graph.org/file/d99280c14d0e2dd719a56-03933eeae68988a854.jpg 
+https://graph.org/file/a47a0cc6c5023dceacbd5-c0157bb8fdef9b14b5.jpg""").split()
+HELP_IMG_URL = getenv("HELP_IMG_URL", "https://i.ibb.co/xPjc7tv/help-menu.jpg").split()
+PING_IMG_URL = getenv("PING_IMG_URL", "https://files.catbox.moe/37vii3.jpg").split()
 PLAYLIST_IMG_URL = getenv("PLAYLIST_IMG_URL", "https://i.ibb.co/gL3ykkyh/play-music.jpg").split()
 STATS_IMG_URL = getenv("STATS_IMG_URL", "https://i.ibb.co/pBqPtFYn/statistics.jpg").split()
 TELEGRAM_AUDIO_URL = getenv("TELEGRAM_AUDIO_URL", "https://i.ibb.co/gL3ykkyh/play-music.jpg").split()

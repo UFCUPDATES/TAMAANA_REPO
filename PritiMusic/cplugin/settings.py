@@ -1,4 +1,4 @@
-from pyrogram import filters, Client, enums
+from pyrogram import filters, Client
 from pyrogram.enums import ChatType
 from pyrogram.errors import MessageNotModified
 from pyrogram.types import (
@@ -337,12 +337,11 @@ async def authusers_mar(client, CallbackQuery, _):
                 [
                     [
                         InlineKeyboardButton(
-                            text=_["BACK_BUTTON"], callback_data=f"AU", style=enums.ButtonStyle.PRIMARY
+                            text=_["BACK_BUTTON"], callback_data=f"AU"
                         ),
                         InlineKeyboardButton(
                             text=_["CLOSE_BUTTON"],
                             callback_data=f"close",
-                            style=enums.ButtonStyle.DANGER,
                         ),
                     ]
                 ]

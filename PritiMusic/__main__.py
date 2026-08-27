@@ -38,13 +38,10 @@ async def init():
     try:
         await Lucky.stream_call("https://te.legra.ph/file/29f784eb49d230ab62e9e.mp4")
     except NoActiveGroupCall:
-        # ⚠️ Not fatal: log-group voice chat isn't live yet. Previously this
-        # called exit() here, which killed the whole process (main bot +
-        # every clone) on Railway and triggered an auto-restart loop just
-        # because one voice chat check failed. Just warn and keep going.
-        LOGGER("PritiMusic").warning(
-            "𝗡𝗼 𝗮𝗰𝘁𝗶𝘃𝗲 𝘃𝗼𝗶𝗰𝗲 𝗰𝗵𝗮𝘁 𝗶𝗻 𝗹𝗼𝗴 𝗴𝗿𝗼𝘂𝗽/𝗰𝗵𝗮𝗻𝗻𝗲𝗹 — 𝗰𝗼𝗻𝘁𝗶𝗻𝘂𝗶𝗻𝗴 𝗮𝗻𝘆𝘄𝗮𝘆."
+        LOGGER("PritiMusic").error(
+            "𝗣𝗹𝗭 𝗦𝗧𝗔𝗥𝗧 𝗬𝗢𝗨𝗥 𝗟𝗢𝗚 𝗚𝗥𝗢𝗨𝗣 𝗩𝗢𝗜𝗖𝗘𝗖𝗛𝗔𝗧\𝗖𝗛𝗔𝗡𝗡𝗘𝗟\n\n𝗠𝗨𝗦𝗜𝗖 𝗕𝗢𝗧 𝗦𝗧𝗢𝗣........"
         )
+        exit()
     except:
         pass
     await Lucky.decorators()

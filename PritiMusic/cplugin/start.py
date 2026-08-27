@@ -2,7 +2,7 @@ import time
 import random
 import asyncio
 import logging
-from pyrogram import filters, Client, enums
+from pyrogram import filters, Client
 from pyrogram.enums import ChatType, ParseMode
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message, InputMediaPhoto, InputMediaVideo
 from py_yt import VideosSearch
@@ -18,7 +18,7 @@ from config import BANNED_USERS, OWNER_ID, START_IMG_URL
 
 # Module Imports
 from PritiMusic.utils.decorators.language import LanguageStart, languageCB
-from PritiMusic.utils.database.clonedb import get_owner_id_from_db
+from PritiMusic.utils.database.clonedb import get_owner_id_from_db, get_cloned_support_chat, get_cloned_support_channel
 from PritiMusic.utils.database import add_served_user_clone, add_served_chat_clone
 from PritiMusic.utils.database import clonebotdb
 
@@ -37,13 +37,6 @@ DEFAULT_EFFECT_IDS = [
     "5044134455711629726", # ❤️
 ]
 
-# 🎨 Premium colored-button styles (random PRIMARY/SUCCESS/DANGER look per render)
-STYLES = [
-    enums.ButtonStyle.PRIMARY,
-    enums.ButtonStyle.SUCCESS,
-    enums.ButtonStyle.DANGER,
-]
-
 # =====================================================================
 # INTERNAL BUTTON HELPERS
 # =====================================================================
@@ -52,37 +45,34 @@ def make_start_panel(bot_username, owner_url,
                      txt_add, txt_support, txt_channel, txt_owner, txt_help, 
                      support_chat, support_channel,
                      custom_btn=None, btn_pos="TOP"):
-
-    alone_style = random.choice(STYLES)
-    group_style = random.choice([s for s in STYLES if s != alone_style])
-
+    
     buttons = []
 
     # 1. Add to Group
     if txt_add != "HIDDEN":
-        buttons.append([InlineKeyboardButton(text=txt_add, url=f"https://t.me/{bot_username}?startgroup=true", style=group_style)])
+        buttons.append([InlineKeyboardButton(text=txt_add, url=f"https://t.me/{bot_username}?startgroup=true")])
 
     # 2. Help Button
     if txt_help != "HIDDEN":
-        buttons.append([InlineKeyboardButton(text=txt_help, callback_data="settings_back_helper", style=group_style)])
+        buttons.append([InlineKeyboardButton(text=txt_help, callback_data="settings_back_helper")])
 
     # 3. Support & Channel (Row)
     row_support = []
     if txt_support != "HIDDEN":
-        row_support.append(InlineKeyboardButton(text=txt_support, url=support_chat, style=group_style))
+        row_support.append(InlineKeyboardButton(text=txt_support, url=support_chat))
     if txt_channel != "HIDDEN":
-        row_support.append(InlineKeyboardButton(text=txt_channel, url=support_channel, style=group_style))
+        row_support.append(InlineKeyboardButton(text=txt_channel, url=support_channel))
     if row_support:
         buttons.append(row_support)
 
     # 4. Owner Button
     if txt_owner != "HIDDEN":
-        buttons.append([InlineKeyboardButton(text=txt_owner, url=owner_url, style=alone_style)])
+        buttons.append([InlineKeyboardButton(text=txt_owner, url=owner_url)])
 
     # --- Custom Button Logic ---
     if custom_btn and custom_btn.get("text"):
-        c_btn = InlineKeyboardButton(text=custom_btn["text"], url=custom_btn["url"], style=alone_style)
-
+        c_btn = InlineKeyboardButton(text=custom_btn["text"], url=custom_btn["url"])
+        
         if btn_pos in ["UP", "TOP"]:
             buttons.insert(0, [c_btn])
         elif btn_pos in ["DOWN", "BOTTOM"]:
@@ -92,16 +82,6 @@ def make_start_panel(bot_username, owner_url,
                 buttons.insert(1, [c_btn])
             else:
                 buttons.append([c_btn])
-        elif btn_pos == "LEFT":
-            if buttons and isinstance(buttons[0], list):
-                buttons[0].insert(0, c_btn)
-            else:
-                buttons.insert(0, [c_btn])
-        elif btn_pos == "RIGHT":
-            if buttons and isinstance(buttons[0], list):
-                buttons[0].append(c_btn)
-            else:
-                buttons.insert(0, [c_btn])
         else:
             buttons.insert(0, [c_btn])
 
@@ -109,13 +89,10 @@ def make_start_panel(bot_username, owner_url,
 
 
 def make_gp_panel(bot_username, txt_add, txt_support, support_chat):
-    alone_style = random.choice(STYLES)
-    group_style = random.choice([s for s in STYLES if s != alone_style])
-
     buttons = [
         [
-            InlineKeyboardButton(text=txt_add, url=f"https://t.me/{bot_username}?startgroup=true", style=group_style),
-            InlineKeyboardButton(text=txt_support, url=support_chat, style=alone_style),
+            InlineKeyboardButton(text=txt_add, url=f"https://t.me/{bot_username}?startgroup=true"),
+            InlineKeyboardButton(text=txt_support, url=support_chat),
         ]
     ]
     return InlineKeyboardMarkup(buttons)
@@ -124,41 +101,46 @@ def make_gp_panel(bot_username, txt_add, txt_support, support_chat):
 # Database Helpers
 # =====================================================================
 
-# ⚡ Speed: one Mongo round-trip per /start instead of ~15 (owner id, support
-# links, every start_* field and every custom button label all live on the
-# same clonebotdb document, keyed by bot_id — so fetch it once and reuse it).
-async def get_bot_settings(bot_id):
-    return await clonebotdb.find_one({"bot_id": bot_id}) or {}
-
-def get_start_image(d):
+async def get_start_image(bot_id):
+    d = await clonebotdb.find_one({"bot_id": bot_id}) or {}
     return d.get("start_image")
 
-def get_start_caption(d):
+async def get_start_caption(bot_id):
+    d = await clonebotdb.find_one({"bot_id": bot_id}) or {}
     return d.get("start_caption")
 
-def get_start_button(d):
+async def get_start_button(bot_id):
+    d = await clonebotdb.find_one({"bot_id": bot_id}) or {}
     return d.get("start_button")
 
-def get_start_btn_pos(d):
+async def get_start_btn_pos(bot_id):
+    d = await clonebotdb.find_one({"bot_id": bot_id}) or {}
     return d.get("start_btn_pos", "TOP")
 
-def get_start_video(d):
+async def get_start_video(bot_id):
+    d = await clonebotdb.find_one({"bot_id": bot_id}) or {}
     return d.get("start_video")
 
-def get_start_sticker(d):
+async def get_start_sticker(bot_id):
+    d = await clonebotdb.find_one({"bot_id": bot_id}) or {}
     return d.get("start_sticker")
 
-def get_start_animation(d):
+async def get_start_animation(bot_id):
+    d = await clonebotdb.find_one({"bot_id": bot_id}) or {}
     return d.get("start_animation")
 
-def get_start_reaction(d):
+async def get_start_reaction(bot_id):
+    d = await clonebotdb.find_one({"bot_id": bot_id}) or {}
     return d.get("start_reaction")
 
-def get_start_effect(d):
+async def get_start_effect(bot_id):
+    d = await clonebotdb.find_one({"bot_id": bot_id}) or {}
     return d.get("start_effect")
 
-def get_custom_btn_text(d, key, default_text):
-    return d.get(f"btn_{key}", default_text)
+async def get_custom_btn_text(bot_id, key, default_text):
+    d = await clonebotdb.find_one({"bot_id": bot_id}) or {}
+    val = d.get(f"btn_{key}", default_text)
+    return val
 
 # ✅ Helper to Add Random Content (Fix for NoneType error)
 async def add_start_content(bot_id, key, value):
@@ -219,18 +201,14 @@ async def check_owner(client, message):
 async def start_pm(client, message: Message, _):
     a = await client.get_me()
     bot_id = a.id
-
-    # ⚡ One query gets everything: owner id, support links, buttons, media,
-    # caption, reaction and effect all live on this single document.
-    settings, _served = await asyncio.gather(
-        get_bot_settings(bot_id),
-        add_served_user_clone(message.from_user.id, bot_id),
-    )
+    await add_served_user_clone(message.from_user.id, bot_id)
 
     # 1. Loading Animation
-    raw_sticker = get_start_sticker(settings)
-    raw_animation = get_start_animation(settings)
-
+    raw_sticker, raw_animation = await asyncio.gather(
+        get_start_sticker(bot_id),
+        get_start_animation(bot_id)
+    )
+    
     custom_sticker = random.choice(raw_sticker.split("|||")) if raw_sticker else None
     custom_animation = random.choice(raw_animation.split("|||")) if raw_animation else None
     
@@ -239,13 +217,13 @@ async def start_pm(client, message: Message, _):
     if custom_sticker:
         try:
             loading = await message.reply_sticker(custom_sticker)
-            await asyncio.sleep(1)
+            await asyncio.sleep(2)
         except:
             pass
     elif custom_animation:
         try:
             loading = await message.reply_animation(custom_animation)
-            await asyncio.sleep(1)
+            await asyncio.sleep(2)
         except:
              pass
     else:
@@ -253,7 +231,7 @@ async def start_pm(client, message: Message, _):
         try:
             loading = await message.reply_text(anim_frames[0])
             for frame in anim_frames[1:]:
-                await asyncio.sleep(0.15)
+                await asyncio.sleep(0.3)
                 try:
                     await loading.edit_text(frame, parse_mode=ParseMode.HTML)
                 except:
@@ -261,22 +239,40 @@ async def start_pm(client, message: Message, _):
         except:
             pass
 
-    # Pull the rest straight out of the single fetched document (no extra DB calls)
-    C_BOT_OWNER_ID = settings.get("user_id")
-    raw_support = settings.get("support", "No support chat set.")
-    raw_channel = settings.get("channel", "No channel set.")
-    txt_add = get_custom_btn_text(settings, "add", _["S_B_3"])
-    txt_support = get_custom_btn_text(settings, "support", _["S_B_9"])
-    txt_channel = get_custom_btn_text(settings, "channel", _["S_B_6"])
-    txt_owner = get_custom_btn_text(settings, "owner", _["C_B_2"])
-    txt_help = get_custom_btn_text(settings, "help", _["S_B_4"])
-    raw_custom_btn = get_start_button(settings)
-    btn_pos = get_start_btn_pos(settings)
-    raw_video = get_start_video(settings)
-    raw_img = get_start_image(settings)
-    raw_caption = get_start_caption(settings)
-    raw_reaction = get_start_reaction(settings)
-    raw_effect = get_start_effect(settings)
+    # ✅ Optimized: Fetch All Data in Parallel
+    (
+        C_BOT_OWNER_ID,
+        raw_support,
+        raw_channel,
+        txt_add,
+        txt_support,
+        txt_channel,
+        txt_owner,
+        txt_help,
+        raw_custom_btn,
+        btn_pos,
+        raw_video,
+        raw_img,
+        raw_caption,
+        raw_reaction,
+        raw_effect
+    ) = await asyncio.gather(
+        get_owner_id_from_db(bot_id),
+        get_cloned_support_chat(bot_id),
+        get_cloned_support_channel(bot_id),
+        get_custom_btn_text(bot_id, "add", _["S_B_3"]),
+        get_custom_btn_text(bot_id, "support", _["S_B_9"]),
+        get_custom_btn_text(bot_id, "channel", _["S_B_6"]),
+        get_custom_btn_text(bot_id, "owner", _["C_B_2"]),
+        get_custom_btn_text(bot_id, "help", _["S_B_4"]),
+        get_start_button(bot_id),
+        get_start_btn_pos(bot_id),
+        get_start_video(bot_id),
+        get_start_image(bot_id),
+        get_start_caption(bot_id),
+        get_start_reaction(bot_id),
+        get_start_effect(bot_id),
+    )
 
     C_SUPPORT_CHAT = format_link(raw_support)
     C_SUPPORT_CHANNEL = format_link(raw_channel)
@@ -409,14 +405,14 @@ async def start_gp(client, message: Message, _):
     a = await client.get_me()
     bot_id = a.id
     uptime = get_readable_time(int(time.time() - _boot_))
-
-    # ⚡ Single query instead of five
-    settings = await get_bot_settings(bot_id)
-    raw_support = settings.get("support", "No support chat set.")
-    txt_add = get_custom_btn_text(settings, "add", _["S_B_1"])
-    txt_support = get_custom_btn_text(settings, "support", _["S_B_2"])
-    raw_video = get_start_video(settings)
-    raw_img = get_start_image(settings)
+    
+    raw_support, txt_add, txt_support, raw_video, raw_img = await asyncio.gather(
+        get_cloned_support_chat(a.id),
+        get_custom_btn_text(a.id, "add", _["S_B_1"]),
+        get_custom_btn_text(a.id, "support", _["S_B_2"]),
+        get_start_video(bot_id),
+        get_start_image(bot_id)
+    )
 
     C_SUPPORT_CHAT = format_link(raw_support)
     markup = make_gp_panel(a.username, txt_add, txt_support, C_SUPPORT_CHAT)
@@ -446,22 +442,37 @@ async def home_back_handler(client, CallbackQuery, _):
     a = await client.get_me()
     bot_id = a.id
 
-    # ⚡ Single query instead of fourteen
-    settings = await get_bot_settings(bot_id)
-    C_BOT_OWNER_ID = settings.get("user_id")
-    raw_support = settings.get("support", "No support chat set.")
-    raw_channel = settings.get("channel", "No channel set.")
-    txt_add = get_custom_btn_text(settings, "add", _["S_B_3"])
-    txt_support = get_custom_btn_text(settings, "support", _["S_B_9"])
-    txt_channel = get_custom_btn_text(settings, "channel", _["S_B_6"])
-    txt_owner = get_custom_btn_text(settings, "owner", _["C_B_2"])
-    txt_help = get_custom_btn_text(settings, "help", _["S_B_4"])
-    raw_custom_btn = get_start_button(settings)
-    btn_pos = get_start_btn_pos(settings)
-    raw_video = get_start_video(settings)
-    raw_img = get_start_image(settings)
-    raw_caption = get_start_caption(settings)
-    raw_effect = get_start_effect(settings)
+    (
+        C_BOT_OWNER_ID,
+        raw_support,
+        raw_channel,
+        txt_add,
+        txt_support,
+        txt_channel,
+        txt_owner,
+        txt_help,
+        raw_custom_btn,
+        btn_pos,
+        raw_video,
+        raw_img,
+        raw_caption,
+        raw_effect
+    ) = await asyncio.gather(
+        get_owner_id_from_db(bot_id),
+        get_cloned_support_chat(bot_id),
+        get_cloned_support_channel(bot_id),
+        get_custom_btn_text(bot_id, "add", _["S_B_3"]),
+        get_custom_btn_text(bot_id, "support", _["S_B_9"]),
+        get_custom_btn_text(bot_id, "channel", _["S_B_6"]),
+        get_custom_btn_text(bot_id, "owner", _["C_B_2"]),
+        get_custom_btn_text(bot_id, "help", _["S_B_4"]),
+        get_start_button(bot_id),
+        get_start_btn_pos(bot_id),
+        get_start_video(bot_id),
+        get_start_image(bot_id),
+        get_start_caption(bot_id),
+        get_start_effect(bot_id),
+    )
 
     C_SUPPORT_CHAT = format_link(raw_support)
     C_SUPPORT_CHANNEL = format_link(raw_channel)
@@ -575,8 +586,7 @@ async def transfer_owner(client, message):
 async def view_start_settings(client, message):
     if not await check_owner(client, message): return
     bot_id = (await client.get_me()).id
-    settings = await get_bot_settings(bot_id)
-    pos = get_start_btn_pos(settings)
+    pos = await get_start_btn_pos(bot_id)
     await message.reply_text(f"⚙️ **Settings Viewed**\nButton Position: `{pos}`")
 
 

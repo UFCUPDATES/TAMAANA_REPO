@@ -21,16 +21,12 @@ if config.MONGO_DB_URI is None:
     info = temp_client.get_me()
     username = info.username
     temp_client.stop()
-    # ⚡ maxPoolSize bumped: 500 running clones + main bot all share this one
-    # Mongo client, so the default pool (100) can queue under load. 200 gives
-    # real headroom — raise further if your Atlas tier's connection limit
-    # allows it, lower it if you're on the M0 free tier.
-    _mongo_async_ = _mongo_client_(TEMP_MONGODB, maxPoolSize=200, minPoolSize=10)
-    _mongo_sync_ = MongoClient(TEMP_MONGODB, maxPoolSize=200, minPoolSize=10)
+    _mongo_async_ = _mongo_client_(TEMP_MONGODB)
+    _mongo_sync_ = MongoClient(TEMP_MONGODB)
     mongodb = _mongo_async_[username]
     pymongodb = _mongo_sync_[username]
 else:
-    _mongo_async_ = _mongo_client_(config.MONGO_DB_URI, maxPoolSize=200, minPoolSize=10)
-    _mongo_sync_ = MongoClient(config.MONGO_DB_URI, maxPoolSize=200, minPoolSize=10)
+    _mongo_async_ = _mongo_client_(config.MONGO_DB_URI)
+    _mongo_sync_ = MongoClient(config.MONGO_DB_URI)
     mongodb = _mongo_async_.Anon
     pymongodb = _mongo_sync_.Anon

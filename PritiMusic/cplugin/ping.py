@@ -2,7 +2,7 @@ import time
 import random
 import psutil
 from datetime import datetime
-from pyrogram import Client, filters, enums
+from pyrogram import Client, filters
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 # Config Imports
@@ -136,7 +136,7 @@ async def ping_clone(client: Client, message: Message):
     )
 
     # 5. Edit Message
-    markup = InlineKeyboardMarkup([[InlineKeyboardButton("Support", url=C_SUPPORT_CHAT, style=enums.ButtonStyle.SUCCESS)]])
+    markup = InlineKeyboardMarkup([[InlineKeyboardButton("Support", url=C_SUPPORT_CHAT)]])
     
     try:
         await hmm.edit_caption(caption=stats_text, reply_markup=markup)

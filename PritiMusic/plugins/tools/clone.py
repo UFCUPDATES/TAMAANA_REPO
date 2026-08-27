@@ -22,7 +22,6 @@ from pyrogram.errors import (
     UserAlreadyParticipant
 )
 import requests
-import aiohttp
 import pyrogram.errors
 
 # --- LOCAL IMPORTS ---
@@ -361,32 +360,103 @@ async def restart_bots():
     global CLONES
     try:
         logging.info("Restarting all cloned bots........")
-
+        
         bots = []
         async for bot in clonebotdb.find():
             bots.append(bot)
+            
+        botNumber = 1
+        
+        for bot_data in bots:
+            bot_token = bot_data.get("token") 
+            session_string = bot_data.get("session_string")
 
-        total = len(bots)
-        logging.info(f"⚡ Booting {total} clone(s) concurrently (bounded)...")
+            if not bot_token:
+                continue
 
-        # ⚡ Concurrency, not serial sleeps: starting 500 clones one-by-one
-        # with a blocking requests.get() + asyncio.sleep(0.5/5) in between
-        # used to freeze the shared event loop (blocking the main bot AND
-        # every already-started clone) and could take 10-20+ minutes end to
-        # end — long enough for Railway's health checks to think the
-        # process hung and restart it. A bounded semaphore lets many clones
-        # boot in parallel (fast) without opening hundreds of sockets to
-        # Telegram at the exact same instant (safe).
-        sem = asyncio.Semaphore(25)
-        counter = {"n": 0}
+            # --- 🔥 Optimization: Check Token Validity First ---
+            url = f"https://api.telegram.org/bot{bot_token}/getMe"
+            try:
+                response = requests.get(url)
+                if response.status_code == 401:
+                    logging.error(f"Removing Dead Clone (Invalid Token): {bot_token}")
+                    await clonebotdb.delete_one({"token": bot_token})
+                    continue
+            except Exception:
+                pass 
+            # ---------------------------------------------------
 
-        async def _boot(bot_data):
-            async with sem:
-                counter["n"] += 1
-                bot_number = counter["n"]
-                await _start_one_clone(bot_data, bot_number)
+            try:
+                ai = Client(
+                    f"{bot_token}",
+                    api_id=API_ID,
+                    api_hash=API_HASH,
+                    bot_token=bot_token,
+                    plugins=dict(root="PritiMusic.cplugin"),
+                    in_memory=True,
+                    # workers=1000 REMOVED ✅
+                )
+                
+                # --- 🔥 BACKGROUND RETRY LOGIC (Smart Start) 🔥 ---
+                try:
+                    await ai.start()
+                except FloodWait as e:
+                    wait_time = e.value + 6 # Buffer time
+                    logging.warning(f"⚠️ FloodWait {wait_time}s on Clone {botNumber}. Moving to background task...")
+                    
+                    # Background task create karo aur turant aage badho
+                    asyncio.create_task(delayed_start(bot_token, session_string, wait_time, botNumber))
+                    
+                    botNumber += 1
+                    continue # <--- SKIP TO NEXT BOT IMMEDIATELY
+                except Exception as e:
+                    logging.error(f"Could not start clone {botNumber}: {e}")
+                    continue
+                # -------------------------------------
 
-        await asyncio.gather(*(_boot(b) for b in bots), return_exceptions=True)
+                bot_info = await ai.get_me()
+                if bot_info.id not in CLONES:
+                    CLONES.add(bot_info.id)
+                
+                ACTIVE_CLONES[bot_info.id] = ai
+                
+                if session_string:
+                    try:
+                        ass_client = Client(
+                            f"Ass_{bot_token}",
+                            api_id=API_ID,
+                            api_hash=API_HASH,
+                            session_string=session_string,
+                            no_updates=True,
+                            in_memory=True
+                        )
+                        # Assistant start logic (ignoring floodwait for speed in main thread)
+                        try:
+                            await ass_client.start()
+                        except FloodWait:
+                            pass # Assistant fail hone par main bot nahi rukega
+                        except Exception:
+                            pass
+                            
+                        if ass_client.is_connected:
+                            ai.assistant = ass_client 
+                        logging.info(f"Assistant Auto-Started for Clone: {bot_info.first_name}")
+                    except Exception as e:
+                        logging.error(f"Failed to auto-start assistant for {bot_token}: {e}")
+
+                print(f"Clone {botNumber} Started: @{bot_info.username}")
+                
+                # --- 🔥 FAST SLEEP LOGIC 🔥 ---
+                # Kyunki FloodWait wale background me chale gaye, hum tez chal sakte hain
+                if botNumber % 10 == 0:
+                    await asyncio.sleep(5) # Small batch break
+                else:
+                    await asyncio.sleep(0.5) # Fast interval
+                
+                botNumber += 1
+
+            except Exception as e:
+                logging.exception(f"Error starting clone {bot_token}: {e}")
 
         try:
             await app.send_message(
@@ -396,87 +466,6 @@ async def restart_bots():
             pass
     except Exception as e:
         logging.exception("Error while restarting bots.")
-
-
-async def _start_one_clone(bot_data, bot_number):
-    """Boots a single clone (+ its assistant if any). Token validity is
-    checked with a non-blocking HTTP call so it never stalls the event loop
-    that every other running bot (main + clones) shares."""
-    bot_token = bot_data.get("token")
-    session_string = bot_data.get("session_string")
-
-    if not bot_token:
-        return
-
-    # --- Async token validity check (was a blocking requests.get before) ---
-    try:
-        async with aiohttp.ClientSession() as http:
-            async with http.get(
-                f"https://api.telegram.org/bot{bot_token}/getMe",
-                timeout=aiohttp.ClientTimeout(total=10),
-            ) as resp:
-                if resp.status == 401:
-                    logging.error(f"Removing Dead Clone (Invalid Token): {bot_token}")
-                    await clonebotdb.delete_one({"token": bot_token})
-                    return
-    except Exception:
-        pass
-    # -------------------------------------------------------------------
-
-    try:
-        ai = Client(
-            f"{bot_token}",
-            api_id=API_ID,
-            api_hash=API_HASH,
-            bot_token=bot_token,
-            plugins=dict(root="PritiMusic.cplugin"),
-            in_memory=True,
-        )
-
-        try:
-            await ai.start()
-        except FloodWait as e:
-            wait_time = e.value + 6  # Buffer time
-            logging.warning(f"⚠️ FloodWait {wait_time}s on Clone {bot_number}. Moving to background task...")
-            asyncio.create_task(delayed_start(bot_token, session_string, wait_time, bot_number))
-            return
-        except Exception as e:
-            logging.error(f"Could not start clone {bot_number}: {e}")
-            return
-
-        bot_info = await ai.get_me()
-        if bot_info.id not in CLONES:
-            CLONES.add(bot_info.id)
-
-        ACTIVE_CLONES[bot_info.id] = ai
-
-        if session_string:
-            try:
-                ass_client = Client(
-                    f"Ass_{bot_token}",
-                    api_id=API_ID,
-                    api_hash=API_HASH,
-                    session_string=session_string,
-                    no_updates=True,
-                    in_memory=True,
-                )
-                try:
-                    await ass_client.start()
-                except FloodWait:
-                    pass  # Assistant fail hone par main bot nahi rukega
-                except Exception:
-                    pass
-
-                if ass_client.is_connected:
-                    ai.assistant = ass_client
-                logging.info(f"Assistant Auto-Started for Clone: {bot_info.first_name}")
-            except Exception as e:
-                logging.error(f"Failed to auto-start assistant for {bot_token}: {e}")
-
-        print(f"Clone {bot_number} Started: @{bot_info.username}")
-
-    except Exception as e:
-        logging.exception(f"Error starting clone {bot_token}: {e}")
 
 
 @app.on_message(filters.command("delallclone") & filters.user(OWNER_ID))

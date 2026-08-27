@@ -1,4 +1,4 @@
-from pyrogram import filters, Client, enums
+from pyrogram import filters, Client
 from pyrogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton
 from unidecode import unidecode
 
@@ -165,5 +165,5 @@ async def start(client: Client, message: Message):
         f"✫ <b><u>{client.me.first_name} Active Chats</u></b> :\n\n"
         f"ᴠᴏɪᴄᴇ : {my_audio_count}\n"
         f"ᴠɪᴅᴇᴏ : {my_video_count}",
-        reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('✯ ᴄʟᴏsᴇ ✯', callback_data=f"close", style=enums.ButtonStyle.DANGER)]])
+        reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('✯ ᴄʟᴏsᴇ ✯', callback_data=f"close")]])
     )

@@ -1,5 +1,4 @@
 from pyrogram.enums import ChatType
-from pyrogram import enums
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from PritiMusic import app
@@ -58,7 +57,6 @@ def AdminRightsCheck(mystic):
                         InlineKeyboardButton(
                             text="How to fix?",
                             callback_data="LuckymousAdmin",
-                            style=enums.ButtonStyle.PRIMARY,
                         ),
                     ]
                 ]
@@ -111,7 +109,6 @@ Refresh Admin Cache via: /reload
                                         InlineKeyboardButton(
                                             text="Vote",
                                             callback_data=f"ADMIN UpVote|{chat_id}_{MODE}",
-                                            style=enums.ButtonStyle.SUCCESS,
                                         ),
                                     ]
                                 ]
@@ -163,7 +160,6 @@ def AdminActual(mystic):
                         InlineKeyboardButton(
                             text="How to fix?",
                             callback_data="LuckymousAdmin",
-                            style=enums.ButtonStyle.PRIMARY,
                         ),
                     ]
                 ]

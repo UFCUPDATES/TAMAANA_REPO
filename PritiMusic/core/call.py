@@ -24,6 +24,7 @@ from PritiMusic.utils.database import (
     get_loop,
     group_assistant,
     is_autoend,
+    is_autoplay,
     music_on,
     remove_active_chat,
     remove_active_video_chat,
@@ -33,6 +34,7 @@ from PritiMusic.utils.exceptions import AssistantErr
 from PritiMusic.utils.formatters import check_duration, seconds_to_min, speed_converter
 from PritiMusic.utils.inline.play import stream_markup, telegram_markup
 from PritiMusic.utils.stream.autoclear import auto_clean
+from PritiMusic.utils.stream.queue import put_queue
 from strings import get_string
 from PritiMusic.utils.thumbnails import get_thumb
 
@@ -68,6 +70,7 @@ class Call(PyTgCalls):
         
         self.custom_assistants = {} 
         self.active_clients = {} 
+        self.autoplay_history = {}  # chat_id -> list of recently autoplayed video ids
 
     # ✅ Second Code Logic structure
     async def get_active_clients(self, chat_id):
@@ -109,7 +112,9 @@ class Call(PyTgCalls):
             await _clear_(chat_id)
         except:
             pass
-            
+
+        self.autoplay_history.pop(chat_id, None)
+
         if chat_id in self.active_clients:
             for assistant in self.active_clients[chat_id]:
                 try:
@@ -134,6 +139,8 @@ class Call(PyTgCalls):
             await _clear_(chat_id)
         except:
             pass
+
+        self.autoplay_history.pop(chat_id, None)
 
         if chat_id in self.active_clients:
             for assistant in self.active_clients[chat_id]:
@@ -356,6 +363,65 @@ class Call(PyTgCalls):
             except:
                 pass
 
+    async def _add_autoplay_track(self, chat_id: int, popped: dict) -> bool:
+        """
+        Queue up a related/recommended track when the queue runs out and
+        autoplay is enabled for this chat. Returns True if a track was
+        successfully queued, False otherwise (caller should fall back to
+        stopping the stream).
+        """
+        last_vidid = (popped or {}).get("vidid")
+        if not last_vidid or last_vidid in ("telegram", "soundcloud"):
+            return False
+
+        history = self.autoplay_history.setdefault(chat_id, [])
+        try:
+            related = await YouTube.get_related_streams(last_vidid)
+        except Exception:
+            related = []
+        if not related:
+            return False
+
+        candidate = None
+        for item in related:
+            vid = item.get("id")
+            if vid and vid != last_vidid and vid not in history:
+                candidate = item
+                break
+        if not candidate:
+            return False
+
+        vidid = candidate["id"]
+        title = candidate.get("title") or "Unknown"
+        duration_min = candidate.get("duration") or "0:00"
+        if isinstance(duration_min, (int, float)):
+            duration_min = seconds_to_min(int(duration_min)) if duration_min else "Live"
+
+        try:
+            file_path, direct = await YouTube.download(vidid, None, videoid=True, video=False)
+        except Exception:
+            file_path, direct = None, False
+        if not file_path:
+            return False
+
+        history.append(vidid)
+        if len(history) > 15:
+            history.pop(0)
+
+        original_chat_id = (popped or {}).get("chat_id", chat_id)
+        await put_queue(
+            chat_id,
+            original_chat_id,
+            file_path if direct else f"vid_{vidid}",
+            title,
+            duration_min,
+            "Autoplay",
+            vidid,
+            0,
+            "audio",
+        )
+        return True
+
     async def change_stream(self, client, chat_id):
         check = db.get(chat_id)
         popped = None
@@ -368,8 +434,16 @@ class Call(PyTgCalls):
                 await set_loop(chat_id, loop)
             await auto_clean(popped)
             if not check:
-                await self.stop_stream(chat_id)
-                return
+                queued_next = False
+                if await is_autoplay(chat_id):
+                    try:
+                        queued_next = await self._add_autoplay_track(chat_id, popped)
+                    except Exception:
+                        queued_next = False
+                if not queued_next:
+                    await self.stop_stream(chat_id)
+                    return
+                check = db.get(chat_id)
         except:
             try:
                 await self.stop_stream(chat_id)

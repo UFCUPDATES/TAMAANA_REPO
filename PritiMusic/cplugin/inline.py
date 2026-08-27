@@ -4,7 +4,7 @@ from pyrogram.types import (
     InlineQueryResultPhoto,
 )
 from py_yt import VideosSearch
-from pyrogram import filters, Client, enums
+from pyrogram import filters, Client
 from PritiMusic import app
 from PritiMusic.utils.inlinequery import answer
 from config import BANNED_USERS
@@ -50,7 +50,6 @@ async def inline_query_handler(client, query):
                         InlineKeyboardButton(
                             text="ʏᴏᴜᴛᴜʙᴇ 🎄",
                             url=link,
-                            style=enums.ButtonStyle.DANGER,
                         )
                     ],
                 ]

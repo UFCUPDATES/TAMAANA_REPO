@@ -7,6 +7,7 @@ from PritiMusic.core.mongo import mongodb, pymongodb
 authdb = mongodb.adminauth
 authuserdb = mongodb.authuser
 autoenddb = mongodb.autoend
+autoplaydb = mongodb.autoplaymode
 assdb = mongodb.assistants
 blacklist_chatdb = mongodb.blacklistChat
 blockeddb = mongodb.blockedusers
@@ -35,6 +36,7 @@ active = []
 activevideo = []
 assistantdict = {}
 autoend = {}
+autoplay = {}
 count = {}
 channelconnect = {}
 langm = {}
@@ -278,6 +280,32 @@ async def autoend_on():
 async def autoend_off():
     chat_id = 1234
     await autoenddb.delete_one({"chat_id": chat_id})
+
+
+async def is_autoplay(chat_id: int) -> bool:
+    mode = autoplay.get(chat_id)
+    if mode is not None:
+        return mode
+    user = await autoplaydb.find_one({"chat_id": chat_id})
+    if not user:
+        autoplay[chat_id] = False
+        return False
+    autoplay[chat_id] = True
+    return True
+
+
+async def autoplay_on(chat_id: int):
+    autoplay[chat_id] = True
+    user = await autoplaydb.find_one({"chat_id": chat_id})
+    if not user:
+        await autoplaydb.insert_one({"chat_id": chat_id})
+
+
+async def autoplay_off(chat_id: int):
+    autoplay[chat_id] = False
+    user = await autoplaydb.find_one({"chat_id": chat_id})
+    if user:
+        await autoplaydb.delete_one({"chat_id": chat_id})
 
 
 async def get_loop(chat_id: int) -> int:
